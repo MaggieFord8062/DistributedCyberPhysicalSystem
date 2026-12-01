@@ -4,6 +4,8 @@ from datetime import datetime
 import socket
 import json
 import time
+import csv
+import os
 
 from sensor_config import get_reporting_interval
 
@@ -15,6 +17,9 @@ PORT = 5091
 # Local event forwarding address
 EVENT_HOST = "127.0.0.1"
 EVENT_PORT = 5095
+
+# NAS shared storage
+NAS_CSV_FILE = "/mnt/team_nas/sensor_readings.csv"
 
 
 def send_event(event_name, details):
@@ -36,6 +41,38 @@ def send_event(event_name, details):
 
     except OSError as error:
         print(f"Could not send event: {error}")
+
+
+def save_to_nas(data):
+    """Append sensor readings to the shared NAS CSV file."""
+    try:
+        with open(NAS_CSV_FILE, "a+", newline="") as csv_file:
+            csv_file.seek(0, os.SEEK_END)
+
+            writer = csv.writer(csv_file)
+
+            # Create the header if the file is empty
+            if csv_file.tell() == 0:
+                writer.writerow([
+                    "timestamp",
+                    "temperature",
+                    "humidity",
+                    "pressure"
+                ])
+
+            writer.writerow([
+                data["timestamp"],
+                data["temperature"],
+                data["humidity"],
+                data["pressure"]
+            ])
+
+            csv_file.flush()
+
+        print("Sensor reading saved to NAS.")
+
+    except OSError as error:
+        print(f"NAS storage unavailable; reading not saved: {error}")
 
 
 server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -69,6 +106,10 @@ try:
                         "pressure": sense.get_pressure()
                     }
 
+                    # Save readings to the NAS
+                    save_to_nas(data)
+
+                    # Send readings to the HMI
                     message = json.dumps(data) + "\n"
                     connection.sendall(message.encode("utf-8"))
 
