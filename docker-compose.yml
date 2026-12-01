@@ -1,16 +1,10 @@
-# HMI Pi: builds and runs the Flask dashboard + socket receivers (hmi/app.py).
-#   Start:  docker compose up -d --build
-#   Logs:   docker compose logs -f hmi
-#   Stop:   docker compose down
+
 services:
   hmi:
     build: ./hmi
-    image: cps-hmi
-    container_name: cps-hmi
-    # Host networking: app.py binds TCP 8090 and UDP 5092 straight on eth0,
-    # so heartbeats reach the container and `ss -tulpn` shows the real PID.
+    image: hmi-dashboard
+    container_name: hmi-dashboard
     network_mode: host
-    # NAS database settings (DB_HOST, DB_PASSWORD, ...). Copy .env.example to .env.
-    env_file: .env
-    # Comes back automatically after a crash or a reboot.
+    env_file:
+      - .env
     restart: unless-stopped
