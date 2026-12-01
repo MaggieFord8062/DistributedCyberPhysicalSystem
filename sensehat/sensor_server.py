@@ -98,6 +98,7 @@ try:
             while True:
                 interval = get_reporting_interval()
 
+                # Read the Sense HAT sensors
                 try:
                     data = {
                         "timestamp": datetime.now().isoformat(),
@@ -106,10 +107,20 @@ try:
                         "pressure": sense.get_pressure()
                     }
 
-                    # Save readings to the NAS
-                    save_to_nas(data)
+                except Exception as error:
+                    send_event(
+                        "SENSOR_READ_ERROR",
+                        str(error)
+                    )
+                    print(f"Sensor read error: {error}")
+                    time.sleep(interval)
+                    continue
 
-                    # Send readings to the HMI
+                # Save readings to the NAS
+                save_to_nas(data)
+
+                # Send readings to the HMI
+                try:
                     message = json.dumps(data) + "\n"
                     connection.sendall(message.encode("utf-8"))
 
@@ -119,21 +130,15 @@ try:
                         f"Interval: {interval} seconds"
                     )
 
-                except Exception as error:
-                    send_event(
-                        "SENSOR_READ_ERROR",
-                        str(error)
-                    )
-
-                    print(f"Sensor read error: {error}")
+                except (BrokenPipeError, ConnectionResetError, OSError) as error:
+                    print(f"HMI connection lost: {error}")
+                    break
 
                 time.sleep(interval)
 
-        except (BrokenPipeError, ConnectionResetError, OSError):
-            print("HMI disconnected.")
-
         finally:
             connection.close()
+            print("Closed HMI connection. Waiting for reconnection...")
 
 except KeyboardInterrupt:
     print("\nSensor server stopped.")
