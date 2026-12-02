@@ -1,0 +1,16 @@
+[Unit]
+Description=Sense HAT Heartbeat Client
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=admin
+WorkingDirectory=/home/admin/DistributedCyberPhysicalSystem/sensehat
+ExecStart=/usr/bin/python3 /home/admin/DistributedCyberPhysicalSystem/sensehat/heartbeat_client.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+
