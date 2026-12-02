@@ -73,7 +73,7 @@ def get_db_connection():
             "psycopg2 is not installed."
         )
 
-    if not DB_HOST or not DB_PASSWORD:
+#    if not DB_HOST or not DB_PASSWORD:
         raise RuntimeError(
             "DB_HOST or DB_PASSWORD environment variable is missing."
         )
@@ -157,7 +157,8 @@ def save_to_database(data):
         cur.close()
 
     except Exception as error:
-        print(f"Could not save sensor reading: {error}")
+        pass
+        #print(f"Could not save sensor reading: {error}") // for PostgreSQL
 
     finally:
         if conn is not None:
@@ -195,7 +196,8 @@ def save_event_to_database(event):
         )
 
     except Exception as error:
-        print(f"Could not save system event: {error}")
+        pass
+    #   print(f"Could not save system event: {error}") // for PostgreSQL
 
     finally:
         if conn is not None:

@@ -21,6 +21,10 @@ EVENT_PORT = 5095
 # NAS shared storage
 NAS_CSV_FILE = "/mnt/team_nas/sensor_readings.csv"
 
+# Report NAS success periodically, not for every reading
+NAS_SUCCESS_INTERVAL = 60
+last_nas_success_event = 0
+
 
 def send_event(event_name, details):
     """Send an event to the local event server."""
@@ -45,13 +49,14 @@ def send_event(event_name, details):
 
 def save_to_nas(data):
     """Append sensor readings to the shared NAS CSV file."""
+    global last_nas_success_event
+
     try:
         with open(NAS_CSV_FILE, "a+", newline="") as csv_file:
             csv_file.seek(0, os.SEEK_END)
 
             writer = csv.writer(csv_file)
 
-            # Create the header if the file is empty
             if csv_file.tell() == 0:
                 writer.writerow([
                     "timestamp",
@@ -71,8 +76,18 @@ def save_to_nas(data):
 
         print("Sensor reading saved to NAS.")
 
+        current_time = time.monotonic()
+
+        if current_time - last_nas_success_event >= NAS_SUCCESS_INTERVAL:
+            send_event(
+                "NAS_SAVE_SUCCESS",
+                "Sensor readings are being saved successfully to NAS."
+            )
+            last_nas_success_event = current_time
+
     except OSError as error:
         print(f"NAS storage unavailable; reading not saved: {error}")
+        send_event("NAS_STORAGE_ERROR", str(error))
 
 
 server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -83,7 +98,6 @@ server.listen(1)
 print(f"Sensor server listening on port {PORT}...")
 print("Waiting for HMI connection...")
 
-# Report successful sensor initialization
 send_event(
     "SENSOR_SERVER_STARTED",
     "Sense HAT initialized successfully."
@@ -94,11 +108,15 @@ try:
         connection, address = server.accept()
         print(f"HMI connected: {address}")
 
+        send_event(
+            "SENSOR_CLIENT_CONNECTED",
+            f"HMI connected from {address[0]}."
+        )
+
         try:
             while True:
                 interval = get_reporting_interval()
 
-                # Read the Sense HAT sensors
                 try:
                     data = {
                         "timestamp": datetime.now().isoformat(),
@@ -108,25 +126,20 @@ try:
                     }
 
                 except Exception as error:
-                    send_event(
-                        "SENSOR_READ_ERROR",
-                        str(error)
-                    )
+                    send_event("SENSOR_READ_ERROR", str(error))
                     print(f"Sensor read error: {error}")
                     time.sleep(interval)
                     continue
 
-                # Save readings to the NAS
                 save_to_nas(data)
 
-                # Send readings to the HMI
                 try:
                     message = json.dumps(data) + "\n"
                     connection.sendall(message.encode("utf-8"))
 
                     print(
-                        f"Sent sensor data | "
-                        f"Temperature: {data['temperature']:.2f} °C | "
+                        f"Sent sensor data | Temperature: "
+                        f"{data['temperature']:.2f} °C | "
                         f"Interval: {interval} seconds"
                     )
 
@@ -138,7 +151,12 @@ try:
 
         finally:
             connection.close()
-            print("Closed HMI connection. Waiting for reconnection...")
+            print("HMI connection closed.")
+
+            send_event(
+                "SENSOR_CLIENT_DISCONNECTED",
+                "HMI sensor data connection was closed."
+            )
 
 except KeyboardInterrupt:
     print("\nSensor server stopped.")
