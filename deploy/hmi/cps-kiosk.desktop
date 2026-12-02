@@ -1,6 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=CPS Dashboard Kiosk
-Comment=Opens the HMI dashboard full-screen on the touchscreen
-Exec=__REPO_DIR__/deploy/hmi/kiosk.sh
-Terminal=false

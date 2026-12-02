@@ -30,14 +30,4 @@ fi
 # Build and start the dashboard.
 sudo docker compose up -d --build
 
-# Make the kiosk startup script executable.
-chmod +x deploy/hmi/kiosk.sh
-
-# Configure the dashboard to open automatically at desktop login.
-mkdir -p "${HOME}/.config/autostart"
-
-sed "s|__REPO_DIR__|${REPO_DIR}|g" \
-    deploy/hmi/cps-kiosk.desktop \
-    > "${HOME}/.config/autostart/cps-kiosk.desktop"
-
 echo "HMI deployment completed."

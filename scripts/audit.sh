@@ -7,7 +7,7 @@ SENSEHAT_IP="192.168.5.83"
 NAS_IP="192.168.5.254"
 
 echo "===================================="
-echo " Distributed CPS Network Audit"
+echo " Distributed Cyber-Physical System Network Audit"
 echo "===================================="
 
 echo
