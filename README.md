@@ -31,7 +31,7 @@ Team: Maggie Ford · Pal · Danny Rios
 
 ## Overview
 
-Checking a Sense HAT normally means SSH-ing into the Pi and re-running a command for every reading. This system removes that step. The **Sense HAT Pi** streams temperature, humidity and pressure across the classroom LAN, and the **HMI Pi** shows them live on its touchscreen, together with whether the Sense HAT is online. Every reading is stored in a **PostgreSQL database on the classroom NAS** so past conditions can be reviewed later.
+Checking a Sense HAT normally means SSH-ing into the Pi and re-running a command for every reading. This system removes that step. The **Sense HAT Pi** streams temperature, humidity and pressure across the classroom LAN, and the **HMI Pi** shows them live on its touchscreen, together with whether the Sense HAT is online. Every reading is stored in a **NAS database** so past conditions can be reviewed later.
 
 | Node | Role |
 | --- | --- |
