@@ -40,7 +40,7 @@ sudo ss -tulpn | grep -E ':(2049|5091|5092|5093|5094|5095|8090|5432)([[:space:]]
 
 echo
 echo "7. Relevant running Python processes"
-pgrep -af 'sensor_server|event_server|heartbeat_client|command_client|command_server|event_client|app.py' || true
+pgrep -af 'sensor_server|event_server|heartbeat_client|command_client|command_server|app.py' || true
 
 echo
 echo "8. NAS mount status"

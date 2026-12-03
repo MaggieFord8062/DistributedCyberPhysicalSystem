@@ -139,8 +139,6 @@ DistributedCyberPhysicalSystem/
 │   ├── app.py                        # Flask dashboard and network receivers
 │   ├── command_server.py             # TCP command server and local Unix socket
 │   ├── command_sender.py             # Terminal tool for sending commands
-│   ├── event_client.py               # Standalone event receiver (not currently used)
-│   ├── sensor_receiver.py            # Standalone sensor receiver (prototype)
 │   ├── templates/
 │   │   └── index.html                # Touchscreen dashboard interface
 │   ├── Dockerfile                    # HMI Docker image
@@ -150,26 +148,29 @@ DistributedCyberPhysicalSystem/
 │   ├── sensor_server.py              # Socket 1 sensor server and NAS CSV logging
 │   ├── event_server.py               # Socket 4 TCP server and socket 5 UDP receiver
 │   ├── heartbeat_client.py           # Socket 2 heartbeat sender
-│   ├── heartbeat_sender.py           # Earlier heartbeat sender
 │   ├── command_client.py             # Socket 3 command client
 │   ├── sensor_config.py              # Reporting interval configuration
 │   └── sensehat_node.py              # Earlier standalone sensor node
 │
 ├── deploy/
 │   ├── hmi/                          # HMI Pi systemd service and installer
-│   │   ├── command-server.service
+│   │   ├── command_server.service
 │   │   └── install.sh
 │   │
 │   └── sensehat/                     # Sense HAT Pi systemd services
-│       ├── sensor-server.service
-│       ├── heartbeat-client.service
-│       ├── event-server.service
-│       └── command-client.service
+│       ├── sensor_server.service
+│       ├── heartbeat_client.service
+│       ├── event_server.service
+│       └── command_client.service
 │
 ├── scripts/
 │   └── audit.sh                      # Demo audit (ss, lsof, ip, ping, ethtool, tcpdump)
 │
 └── legacy/                           # Early testing files, kept for reference
+    ├── heartbeat_sender.py           # Earlier heartbeat sender
+    ├── sensehat_node.py              # Earlier standalone sensor node
+    ├── event_client.py               # Standalone event receiver (not currently used)
+│   ├── sensor_receiver.py            # Standalone sensor receiver (prototype)
     └── test_sender.py
 ```
 
