@@ -170,7 +170,7 @@ DistributedCyberPhysicalSystem/
     ├── heartbeat_sender.py           # Earlier heartbeat sender
     ├── sensehat_node.py              # Earlier standalone sensor node
     ├── event_client.py               # Standalone event receiver (not currently used)
-│   ├── sensor_receiver.py            # Standalone sensor receiver (prototype)
+    ├── sensor_receiver.py            # Standalone sensor receiver (prototype)
     └── test_sender.py
 ```
 
